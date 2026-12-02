@@ -9,9 +9,19 @@ try { importScripts("dev-reloader.js"); } catch (e) { /* not a dev checkout */ }
 const MAX_TEXTURE_PX = 16384; // Chrome's hard limit for one screenshot surface
 const capturingTabs = new Set();
 
-// A screenshot left behind by a crashed or closed session should not stay in storage.
-chrome.runtime.onStartup.addListener(() => {
-  chrome.storage.local.remove(["screenshotData", "screenshotMeta"]);
+// Each capture is stored under its own key ("capture:<id>") and the id is passed
+// to the viewer in its URL, so two captures in quick succession never overwrite
+// or delete each other.
+const CAPTURE_PREFIX = "capture:";
+
+// Screenshots left behind by a crashed or closed session should not stay in storage.
+chrome.runtime.onStartup.addListener(async () => {
+  try {
+    const all = await chrome.storage.local.get(null);
+    const stale = Object.keys(all).filter((k) => k.startsWith(CAPTURE_PREFIX));
+    // Also clear the single shared keys used before per-capture ids existed.
+    await chrome.storage.local.remove([...stale, "screenshotData", "screenshotMeta"]);
+  } catch (e) { /* ignored */ }
 });
 
 function isRestrictedUrl(url) {
@@ -65,6 +75,8 @@ chrome.action.onClicked.addListener(async (tab) => {
 
   const target = { tabId };
   let attached = false;
+  const captureId = crypto.randomUUID();
+  let captureKey = null; // set once the screenshot is in storage
 
   try {
     await setBadge(tabId, "...");
@@ -298,25 +310,30 @@ chrome.action.onClicked.addListener(async (tab) => {
     if (!captureResult || !captureResult.data) throw luminaError("failed");
     const dataUrl = `data:image/png;base64,${captureResult.data}`;
 
-    // Hand the screenshot to the viewer page. Both keys are deleted again as
-    // soon as the viewer has read them.
+    // Hand the screenshot to the viewer page under this capture's own key. The
+    // viewer deletes the key again as soon as it has read it.
+    captureKey = CAPTURE_PREFIX + captureId;
     await chrome.storage.local.set({
-      screenshotData: dataUrl,
-      screenshotMeta: {
-        url,
-        title: tab.title || "",
-        capturedAt: Date.now(),
-        truncated,
-        downscaled
+      [captureKey]: {
+        data: dataUrl,
+        meta: {
+          url,
+          title: tab.title || "",
+          capturedAt: Date.now(),
+          truncated,
+          downscaled
+        }
       }
     });
-    await chrome.tabs.create({ url: chrome.runtime.getURL("output.html") });
+    await chrome.tabs.create({ url: chrome.runtime.getURL("output.html") + "?id=" + encodeURIComponent(captureId) });
 
   } catch (err) {
     console.error("Screenshot capture failed:", err);
-    try {
-      await chrome.storage.local.remove(["screenshotData", "screenshotMeta"]);
-    } catch (e) { /* ignored */ }
+    if (captureKey) {
+      try {
+        await chrome.storage.local.remove(captureKey);
+      } catch (e) { /* ignored */ }
+    }
     await showError(errorCodeFor(err, url));
   } finally {
     // Always put the page back the way it was and release the debugger, even after an error.

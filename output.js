@@ -90,18 +90,22 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     setActionsEnabled(false);
-    const errorCode = new URLSearchParams(window.location.search).get('error');
+    const params = new URLSearchParams(window.location.search);
+    const errorCode = params.get('error');
+    // Each capture has its own storage key, named by the id in this page's URL.
+    const captureId = params.get('id');
+    const captureKey = captureId ? `capture:${captureId}` : null;
 
     if (errorCode) {
         const [title, detail] = ERROR_MESSAGES[errorCode] || ERROR_MESSAGES.failed;
         showMessage(title, detail);
     } else try {
         // Fetch screenshot from storage
-        const data = await chrome.storage.local.get(['screenshotData', 'screenshotMeta']);
+        const stored = captureKey ? (await chrome.storage.local.get(captureKey))[captureKey] : null;
 
-        if (data.screenshotData) {
-            imageDataUrl = data.screenshotData;
-            imageMeta = data.screenshotMeta || null;
+        if (stored && stored.data) {
+            imageDataUrl = stored.data;
+            imageMeta = stored.meta || null;
 
             previewImg.onerror = () => {
                 imageDataUrl = null;
@@ -150,7 +154,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             previewImg.src = imageDataUrl;
 
             // Clear from storage immediately: the screenshot now only lives in this tab's memory
-            await chrome.storage.local.remove(['screenshotData', 'screenshotMeta']);
+            await chrome.storage.local.remove(captureKey);
         } else {
             showMessage('No screenshot here', 'Screenshots are kept only while this tab is open, so nothing is left after a reload. Go to the page you want and click the Lumina icon to capture it again.');
         }
@@ -327,8 +331,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (imageDataUrl) {
                 // Save the image back to storage so the editor can load it (the editor deletes it again)
                 try {
-                    await chrome.storage.local.set({ screenshotData: imageDataUrl, screenshotMeta: imageMeta || {} });
-                    window.location.href = 'editor.html';
+                    await chrome.storage.local.set({ [captureKey]: { data: imageDataUrl, meta: imageMeta || {} } });
+                    window.location.href = `editor.html?id=${encodeURIComponent(captureId)}`;
                 } catch (err) {
                     console.error('Failed to open editor:', err);
                     alert('Could not open the editor. Please try again.');
