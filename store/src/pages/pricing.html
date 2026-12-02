@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Tidewell · Trip planning for groups</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Segoe UI",Inter,Helvetica,Arial,sans-serif;color:#14202b;background:#fff}
+.w{max-width:1120px;margin:0 auto;padding:0 40px}
+nav{display:flex;align-items:center;justify-content:space-between;height:72px}
+.logo{display:flex;gap:10px;align-items:center;font-weight:800;font-size:20px}.logo i{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#0f8b8d,#f4a259);display:block}
+nav ul{display:flex;gap:28px;list-style:none;margin:0;padding:0;color:#4b5b68;font-size:15px}
+.btn{background:#14202b;color:#fff;border-radius:999px;padding:10px 18px;font-weight:600;font-size:14px;display:inline-block}
+.hero{background:linear-gradient(160deg,#e7f6f4 0%,#fdf1e4 100%);padding:80px 0 0}
+.hero h1{font-size:68px;line-height:1.02;letter-spacing:-.03em;margin:0 0 20px;max-width:780px}
+.hero h1 em{font-style:normal;color:#0f8b8d}
+.hero p{font-size:20px;color:#4b5b68;max-width:560px;line-height:1.5;margin:0 0 28px}
+.cta{display:flex;gap:12px;margin-bottom:56px}.btn2{border:1.5px solid #14202b;border-radius:999px;padding:9px 18px;font-weight:600;font-size:14px}
+.app{background:#fff;border-radius:18px 18px 0 0;box-shadow:0 -10px 50px rgba(15,60,70,.12);padding:22px;display:grid;grid-template-columns:220px 1fr 280px;gap:18px;height:380px}
+.side div{height:14px;border-radius:6px;background:#eef2f4;margin:12px 0}.side div:first-child{background:#0f8b8d;width:70%}
+.map{border-radius:12px;background:radial-gradient(circle at 30% 40%,#bfe3dc 0 60px,transparent 61px),radial-gradient(circle at 70% 65%,#f8d3ac 0 80px,transparent 81px),linear-gradient(135deg,#d9efe9,#f6e8d6);position:relative}
+.pin{position:absolute;width:18px;height:18px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#e4572e}
+.card{border:1px solid #e6ebee;border-radius:12px;padding:14px;margin-bottom:10px;font-size:13px}.card b{display:block;font-size:14px;margin-bottom:4px}
+.logos{display:flex;justify-content:space-between;padding:44px 0;color:#9aa7b1;font-weight:800;font-size:22px;letter-spacing:.02em}
+.feat{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center;padding:70px 0}
+.feat h2{font-size:42px;letter-spacing:-.02em;margin:0 0 14px;line-height:1.1}.feat p{font-size:18px;color:#4b5b68;line-height:1.6}
+.kicker{color:#0f8b8d;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.1em}
+.vis{height:320px;border-radius:20px}
+.v1{background:linear-gradient(135deg,#0f8b8d,#5cc8b5)}.v2{background:linear-gradient(135deg,#f4a259,#e4572e)}.v3{background:linear-gradient(135deg,#3d5a80,#98c1d9)}
+.vis{display:grid;place-items:center}.vis span{background:#fff;border-radius:14px;padding:16px 20px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.15)}
+.band{background:#14202b;color:#fff;padding:80px 0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;text-align:center}
+.stats b{display:block;font-size:56px;letter-spacing:-.02em;color:#f4a259}.stats span{color:#a9b6c0}
+.pricing{padding:90px 0;text-align:center}.pricing h2{font-size:44px;margin:0 0 40px;letter-spacing:-.02em}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;text-align:left}
+.plan{border:1px solid #e3e8ec;border-radius:18px;padding:28px}.plan.hot{background:#0f8b8d;color:#fff;border-color:#0f8b8d}
+.plan h3{margin:0 0 6px}.plan .p{font-size:44px;font-weight:800;margin:10px 0}.plan li{margin:8px 0;color:inherit;opacity:.85}
+.quotes{background:#fdf1e4;padding:80px 0}.qs{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.q{background:#fff;border-radius:16px;padding:24px;font-size:16px;line-height:1.55}.q small{display:block;margin-top:14px;color:#6b7a86;font-weight:600}
+.faq{padding:80px 0}.faq h2{font-size:40px;margin:0 0 24px}.faq div{border-top:1px solid #e3e8ec;padding:20px 0;font-size:18px;font-weight:600;display:flex;justify-content:space-between}
+.end{background:linear-gradient(135deg,#0f8b8d,#3d5a80);color:#fff;text-align:center;padding:90px 0}.end h2{font-size:52px;margin:0 0 20px;letter-spacing:-.02em}
+footer{padding:50px 0;color:#6b7a86;font-size:14px;display:flex;justify-content:space-between}
+</style></head><body style="background:#fff">
+<div class="w"><nav><div class="logo"><i></i>Tidewell</div><ul><li>Product</li><li>Guides</li><li>Pricing</li><li>Teams</li></ul><span class="btn">Start planning</span></nav></div>
+<div class="w pricing" style="padding-top:50px;padding-bottom:60px"><h2>Simple pricing</h2><p style="color:#4b5b68;font-size:18px;margin:-24px 0 36px">Pick a plan for your next trip. Cancel anytime.</p><div class="plans">
+<div class="plan"><h3>Free</h3><div class="p">€0</div><ul><li>1 active trip</li><li>Up to 6 travelers</li><li>Shared itinerary</li></ul><span class="btn2" style="display:inline-block;margin-top:14px">Get started</span></div>
+<div class="plan hot"><h3>Plus</h3><div class="p">€4<span style="font-size:18px;font-weight:500"> /month</span></div><ul><li>Unlimited trips</li><li>Group votes</li><li>Cost spliting</li><li>Offline maps</li></ul><span class="btn" style="background:#fff;color:#14202b;margin-top:14px">Try Plus free</span></div>
+<div class="plan"><h3>Teams</h3><div class="p">€12</div><ul><li>Company offsites</li><li>Admin controls</li><li>Invoices</li></ul><span class="btn2" style="display:inline-block;margin-top:14px">Contact sales</span></div></div></div>
+</body></html>

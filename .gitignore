@@ -9,3 +9,6 @@ node_modules/
 test-results/
 playwright-report/
 .DS_Store
+
+# Store image captures (made by store/build-images.js)
+store/src/captures/

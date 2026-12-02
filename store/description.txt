@@ -1,0 +1,44 @@
+Take a full page screenshot of any website in one click. Lumina scrolls the page for you, even scrolling panels in apps like Notion, and captures it all in one clean image.
+Then mark it up: arrows, boxes, text, numbered steps, highlighter, and blur or redact private info.
+Save as PNG, export to PDF, or copy to your clipboard. Free, no account, and your screenshots never leave your computer.
+
+WHY LUMINA
+• True full page capture: the whole page from top to bottom, not just what fits on screen
+• Works on app-style pages: Notion, dashboards, docs and other pages that scroll inside a panel
+• Loads lazy images first, so nothing is missing or blank
+• No stitching seams, no ads, no sign-up
+
+BUILT-IN SCREENSHOT EDITOR
+• Crop
+• Rectangles, ellipses, arrows and lines
+• Text and numbered markers for step-by-step guides
+• Highlighter and pen
+• Blur, pixelate or redact passwords, emails and other sensitive info
+• Undo and redo, plus keyboard shortcuts for every tool
+
+SAVE AND SHARE
+• Save as PNG
+• Webpage to PDF in one click
+• Copy to clipboard and paste into Slack, email, Jira or docs
+
+HOW IT WORKS
+1. Open any web page.
+2. Click the Lumina icon in the toolbar (pin it for quick access).
+3. Lumina scrolls the page and opens your full page screenshot in a new tab.
+4. Edit it, then save as PNG or PDF, or copy it.
+
+GOOD FOR
+Designers and developers sharing full page mockups, QA testers reporting bugs, writers making how-to guides, and anyone who needs to save a long webpage, receipt, article or Notion page as an image or PDF.
+
+PRIVATE BY DESIGN
+Capturing, editing and exporting all happen on your device. No accounts, no analytics, no trackers.
+
+ABOUT THE "STARTED DEBUGGING THIS BROWSER" BAR
+While a capture runs, Chrome shows a short notice that Lumina started debugging the browser. This is normal. Lumina uses Chrome's built-in capture tool to render the full page at once, and the notice goes away as soon as the capture is done. Lumina only uses it to take your screenshot.
+
+LIMITS
+• Chrome can capture at most 16,384 pixels in one image. Very long pages are cut at that point, and Lumina tells you when that happens.
+• Chrome's own pages (chrome://, the New Tab page, the Chrome Web Store) and the built-in PDF viewer cannot be captured.
+
+Website: https://techgendm.github.io/Lumina/
+Questions or bugs: use "Report an Issue" inside Lumina.
