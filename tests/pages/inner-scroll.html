@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lumina test: inner scroll (Notion-like)</title>
+<style>
+  /* An app-style page like Notion: the window never scrolls. A fixed sidebar
+     and top bar stay put, and the document lives in an inner scroller that
+     loads more blocks as you scroll. */
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  .app { display: flex; height: 100%; }
+  .sidebar { width: 240px; flex: none; background: rgb(0, 0, 255); }
+  .frame { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .topbar { height: 45px; flex: none; background: rgb(255, 165, 0); }
+  .scroller { flex: 1; overflow-y: auto; background: rgb(255, 255, 255); }
+  .block { height: 150px; }
+  .block.first { background: rgb(255, 0, 0); }
+  .block.last { background: rgb(0, 200, 0); }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="sidebar"></nav>
+  <div class="frame">
+    <div class="topbar"></div>
+    <div class="scroller"><div class="content"></div></div>
+  </div>
+</div>
+<script>
+  // ?variant=notion uses Notion's class names (matched by Lumina's known
+  // selectors). ?variant=generic keeps neutral names, so Lumina has to find the
+  // scroller with its generic scoring instead.
+  const variant = new URLSearchParams(location.search).get('variant') || 'notion';
+  if (variant === 'notion') {
+    document.querySelector('.frame').classList.add('notion-frame');
+    document.querySelector('.scroller').classList.add('notion-scroller');
+    document.querySelector('.content').classList.add('notion-page-content');
+  }
+
+  const scroller = document.querySelector('.scroller');
+  const content = document.querySelector('.content');
+  const BATCH = 10, BATCHES = 4; // 40 blocks of 150px in all
+  let loaded = 0;
+
+  function addBatch() {
+    for (let i = 0; i < BATCH; i++) {
+      const n = loaded * BATCH + i;
+      const b = document.createElement('div');
+      b.className = 'block';
+      if (n === 0) b.classList.add('first');
+      else b.style.background = n % 2 ? 'rgb(200, 200, 200)' : 'rgb(120, 120, 120)';
+      content.appendChild(b);
+    }
+    loaded++;
+    if (loaded === BATCHES) {
+      content.lastElementChild.className = 'block last';
+      content.lastElementChild.style.background = '';
+      document.body.dataset.allLoaded = 'true';
+    }
+  }
+  addBatch();
+  // Load the next batch when the reader gets close to the end, like Notion
+  // does for long pages.
+  scroller.addEventListener('scroll', () => {
+    if (loaded < BATCHES && scroller.scrollTop + scroller.clientHeight > scroller.scrollHeight - 300) {
+      addBatch();
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lumina test: long page</title>
+<style>
+  /* A plain page that scrolls the window. 40 bands of 200px, each a solid
+     colour so the test can check the capture pixel by pixel. */
+  html, body { margin: 0; padding: 0; }
+  .band { height: 200px; }
+  #top    { background: rgb(255, 0, 0); }
+  #lazy   { height: 400px; background: rgb(255, 0, 255); }
+  #bottom { height: 100px; background: rgb(0, 200, 0); }
+</style>
+</head>
+<body>
+<div class="band" id="top"></div>
+<div id="bands"></div>
+<div id="sentinel" style="height:1px"></div>
+<div class="band" id="bottom"></div>
+<script>
+  // Bands 2..39 alternate between two greys.
+  const bands = document.getElementById('bands');
+  for (let i = 0; i < 38; i++) {
+    const d = document.createElement('div');
+    d.className = 'band';
+    d.style.background = i % 2 ? 'rgb(200, 200, 200)' : 'rgb(120, 120, 120)';
+    bands.appendChild(d);
+  }
+  // Lazy content: a block that only exists once the user has scrolled near the
+  // end, like an infinite feed or a lazy-loaded image. Lumina's pre-scroll
+  // should make it appear before the screenshot is taken.
+  new IntersectionObserver((entries, obs) => {
+    if (!entries.some((e) => e.isIntersecting)) return;
+    obs.disconnect();
+    const lazy = document.createElement('div');
+    lazy.id = 'lazy';
+    document.getElementById('sentinel').before(lazy);
+    document.body.dataset.lazyLoaded = 'true';
+  }).observe(document.getElementById('sentinel'));
+</script>
+</body>
+</html>

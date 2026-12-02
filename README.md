@@ -82,6 +82,22 @@ npm run build   # creates dist/Lumina_v<version>.zip for the Chrome Web Store
 - `npm run build` copies just the runtime files into `dist/unpacked`, removes the dev-reloader hook from `background.js`, checks the result (manifest, referenced files, no remote code, no dev leftovers) and zips it. Dev files (`watch.js`, `build.js`, `dev-reloader.js`, `package.json`, docs) are never included.
 - To release a new version, change `"version"` in `manifest.json` and run `npm run build` again.
 
+### Tests
+
+End-to-end capture tests use [Playwright](https://playwright.dev/). They load Lumina as an unpacked extension in Chromium, capture a test page, and check the screenshot that opens in the viewer: its size, and the colour of known spots at the top, the bottom and in lazy-loaded content.
+
+```bash
+npm install
+npx playwright install chromium   # first time only
+npm test                          # tests the source checkout
+npm run test:build                # builds, then tests dist/unpacked (the store build)
+```
+
+- `tests/pages/long-page.html` is a long page that scrolls the window and adds a block only once the end of the page is in view.
+- `tests/pages/inner-scroll.html` is an app-style page like Notion: the window does not scroll, a sidebar and top bar stay fixed, and the document lives in an inner scroller that loads more blocks as you scroll. It runs twice, once with Notion's class names and once with neutral ones, so both Lumina's known-selector path and its generic scroller detection are covered.
+- A test cannot click the toolbar icon, so it calls `captureTab()` in the service worker, the same function the icon click runs.
+- Set `HEADED=1` to watch the browser.
+
 ### Tech stack
 
 - **Manifest V3** service worker.
