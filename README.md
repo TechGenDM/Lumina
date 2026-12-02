@@ -88,6 +88,27 @@ npm run build   # creates dist/Lumina_v<version>.zip for the Chrome Web Store
 
 The landing page lives in [`docs/`](docs/) and is served by GitHub Pages (Settings → Pages → Deploy from a branch → `main` / `/docs`). It is plain HTML with GSAP bundled in `docs/vendor/`, so there is no build step: edit `docs/index.html`, merge, and the site updates. `docs/` is not part of the extension ZIP.
 
+### Chrome Web Store listing
+
+Everything for the store page lives in [`store/`](store/). It is not part of the extension ZIP.
+
+| File | Where it goes in the developer dashboard |
+| --- | --- |
+| `manifest.json` → `name`, `description` | Store name and summary (they come from the ZIP, so changing them needs a new version) |
+| [`store/description.txt`](store/description.txt) | Store listing → Description |
+| `store/images/1-full-page.png` … `5-save-and-share.png` | Store listing → Screenshots (1280×800, upload in this order) |
+| `store/images/small-promo-tile-440x280.png` | Store listing → Small promo tile |
+| `store/images/marquee-1400x560.png` | Store listing → Marquee promo tile (needed to be featured on the store home page) |
+
+The screenshots are real: `store/build-images.js` loads Lumina in Chromium, captures the demo pages in `store/src/pages` (made-up brands and fake data), draws the markup and redactions with the real editor tools, and renders the layouts in `store/src/art` around them. To rebuild the images after a UI change:
+
+```bash
+npm run store:images                     # capture + render (needs Playwright's Chromium, and internet for Google Fonts)
+node store/build-images.js --art-only   # only re-render the layouts from the last captures
+```
+
+The layouts follow the landing page style (light grey, red markup boxes, yellow highlights). Keep headlines short: the store shows screenshots at 640×400, so text must still read at half size.
+
 ### Tests
 
 End-to-end capture tests use [Playwright](https://playwright.dev/). They load Lumina as an unpacked extension in Chromium, capture a test page, and check the screenshot that opens in the viewer: its size, and the colour of known spots at the top, the bottom and in lazy-loaded content.
