@@ -4,4 +4,8 @@ dist/
 
 # Dependencies / OS noise
 node_modules/
+
+# Playwright output
+test-results/
+playwright-report/
 .DS_Store
