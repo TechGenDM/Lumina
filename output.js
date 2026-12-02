@@ -346,6 +346,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         publicKey: 'ols5C-n3p1zJL6m63',
         recipientEmail: 'devasishmishra74@gmail.com'
     };
+    // One report per minute per browser, so a stuck key or repeated clicks
+    // can't burn through the EmailJS monthly quota.
+    const REPORT_COOLDOWN_MS = 60 * 1000;
 
     const btnReportIssue = document.getElementById('report-issue-btn');
     const reportModal = document.getElementById('report-modal');
@@ -418,6 +421,16 @@ document.addEventListener('DOMContentLoaded', async () => {
                 return;
             }
 
+            const { lastReportSentAt = 0 } = await chrome.storage.local.get('lastReportSentAt');
+            const waitMs = lastReportSentAt + REPORT_COOLDOWN_MS - Date.now();
+            if (waitMs > 0) {
+                if (reportStatus) {
+                    reportStatus.textContent = `You just sent a report. Please wait ${Math.ceil(waitMs / 1000)} seconds before sending another.`;
+                    reportStatus.className = 'report-status-msg error';
+                }
+                return;
+            }
+
             // If sending fails, offer a pre-filled email link instead
             const showMailFallback = (prefix) => {
                 const mailSubject = encodeURIComponent('Lumina Issue Report');
@@ -470,6 +483,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 });
 
                 if (response.ok) {
+                    await chrome.storage.local.set({ lastReportSentAt: Date.now() });
                     if (reportStatus) {
                         reportStatus.textContent = '✓ Report sent successfully! Thank you.';
                         reportStatus.className = 'report-status-msg success';
