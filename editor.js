@@ -274,6 +274,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   let historyIndex = -1;
   let isHistoryAction = false;
   let screenshotMeta = {};
+  // Each capture has its own storage key, named by the id in this page's URL.
+  const captureId = new URLSearchParams(window.location.search).get('id');
+  const captureKey = captureId ? `capture:${captureId}` : null;
 
   const btnUndo = document.getElementById('btn-undo');
   const btnRedo = document.getElementById('btn-redo');
@@ -373,10 +376,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('btn-back')?.addEventListener('click', async () => {
     try {
       const dataURL = exportFullImage();
-      if (dataURL) {
-        await chrome.storage.local.set({ screenshotData: dataURL, screenshotMeta });
+      if (dataURL && captureKey) {
+        await chrome.storage.local.set({ [captureKey]: { data: dataURL, meta: screenshotMeta } });
       }
-      window.location.href = 'output.html';
+      window.location.href = captureId ? `output.html?id=${encodeURIComponent(captureId)}` : 'output.html';
     } catch (err) {
       console.error('Failed to return to the viewer:', err);
       showToast('Could not go back. Save your image first, then try again.');
@@ -384,17 +387,18 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   // Load Image
-  chrome.storage.local.get(['screenshotData', 'screenshotMeta'], (data) => {
+  chrome.storage.local.get(captureKey ? captureKey : [], (result) => {
+    const data = captureKey && result ? result[captureKey] : null;
     // Remove it straight away so it does not stay in storage if this tab is closed
-    chrome.storage.local.remove(['screenshotData', 'screenshotMeta']);
+    if (captureKey) chrome.storage.local.remove(captureKey);
 
-    if (!data || !data.screenshotData) {
+    if (!data || !data.data) {
       const empty = document.getElementById('editor-empty');
       if (empty) empty.style.display = 'block';
       return;
     }
 
-    screenshotMeta = data.screenshotMeta || {};
+    screenshotMeta = data.meta || {};
     const source = document.getElementById('status-source');
     if (source) {
       const label = screenshotMeta.url || screenshotMeta.title || '';
@@ -402,7 +406,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       source.title = label;
     }
 
-    fabric.Image.fromURL(data.screenshotData, (img) => {
+    fabric.Image.fromURL(data.data, (img) => {
       bgImageElement = img.getElement();
       img.set({ selectable: false, evented: false });
       canvas.setBackgroundImage(img, canvas.renderAll.bind(canvas));
