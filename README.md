@@ -1,5 +1,7 @@
 # 📸 Lumina
 
+**Website:** https://techgendm.github.io/Lumina/ · **Install:** [Chrome Web Store](https://chromewebstore.google.com/detail/lumina/neehgkodbckehgnalbnamgaabcaaglae)
+
 A Chrome extension (Manifest V3) that captures full-page screenshots, from the top of the page to the bottom, and lets you annotate and export them. It scrolls the page first so lazy-loaded content is included, then opens the result in a clean viewer with a built-in editor.
 
 ## ✨ Features
@@ -81,6 +83,10 @@ npm run build   # creates dist/Lumina_v<version>.zip for the Chrome Web Store
 - `npm run dev` starts `watch.js`. The extension connects to it through `dev-reloader.js`, which is loaded only from a source checkout.
 - `npm run build` copies just the runtime files into `dist/unpacked`, removes the dev-reloader hook from `background.js`, checks the result (manifest, referenced files, no remote code, no dev leftovers) and zips it. Dev files (`watch.js`, `build.js`, `dev-reloader.js`, `package.json`, docs) are never included.
 - To release a new version, change `"version"` in `manifest.json` and run `npm run build` again.
+
+### Website
+
+The landing page lives in [`docs/`](docs/) and is served by GitHub Pages (Settings → Pages → Deploy from a branch → `main` / `/docs`). It is plain HTML with GSAP bundled in `docs/vendor/`, so there is no build step: edit `docs/index.html`, merge, and the site updates. `docs/` is not part of the extension ZIP.
 
 ### Tests
 
