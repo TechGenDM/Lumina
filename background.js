@@ -52,7 +52,9 @@ async function setBadge(tabId, text) {
   } catch (e) { /* tab may be gone */ }
 }
 
-chrome.action.onClicked.addListener(async (tab) => {
+// Captures one tab. Named (not an inline listener) so the Playwright tests in
+// tests/ can call it directly, since a test cannot click the toolbar icon.
+async function captureTab(tab) {
   const tabId = tab.id;
   const url = tab.url || "";
 
@@ -170,8 +172,13 @@ chrome.action.onClicked.addListener(async (tab) => {
                 
                 if (window.scrollY + window.innerHeight >= currentHeight - 10 || scrolls >= 150) {
                   clearInterval(timer);
-                  window.scrollTo(0, 0);
-                  setTimeout(resolve, 800);
+                  // Stay at the bottom for a moment before going back up, so
+                  // content that loads when the end of the page comes into view
+                  // (an IntersectionObserver on a footer, say) gets to see it.
+                  setTimeout(() => {
+                    window.scrollTo(0, 0);
+                    setTimeout(resolve, 800);
+                  }, 400);
                 }
               } else {
                 scroller.scrollTop += 500;
@@ -341,4 +348,6 @@ chrome.action.onClicked.addListener(async (tab) => {
     capturingTabs.delete(tabId);
     await setBadge(tabId, "");
   }
-});
+}
+
+chrome.action.onClicked.addListener(captureTab);
