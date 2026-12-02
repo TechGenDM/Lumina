@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lumina: Full-Page Screenshots for Chrome, Free</title>
+<meta name="description" content="Lumina is a free Chrome extension that takes full-page screenshots in one click, including scrolling panels in apps like Notion. Mark them up with arrows, boxes, numbers and blur, then save as PNG or PDF.">
+<link rel="canonical" href="https://techgendm.github.io/Lumina/">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/icon-128.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Lumina">
+<meta property="og:title" content="Lumina: screenshot the whole page, then mark it up">
+<meta property="og:description" content="Free Chrome extension. One-click full-page screenshots, even inside Notion, with a built-in editor to annotate and blur.">
+<meta property="og:url" content="https://techgendm.github.io/Lumina/">
+<meta property="og:image" content="https://techgendm.github.io/Lumina/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Lumina headline: Screenshot the whole page. Then mark it up.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Lumina: screenshot the whole page, then mark it up">
+<meta name="twitter:description" content="Free Chrome extension for one-click full-page screenshots, with a built-in markup editor.">
+<meta name="twitter:image" content="https://techgendm.github.io/Lumina/assets/og-image.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Lumina","applicationCategory":"BrowserApplication","operatingSystem":"Chrome, Edge, Brave","description":"Lumina is a free Chrome extension that takes full-page screenshots in one click, including scrolling panels in apps like Notion. Mark them up with arrows, boxes, numbers and blur, then save as PNG or PDF.","url":"https://techgendm.github.io/Lumina/","downloadUrl":"https://chromewebstore.google.com/detail/lumina/neehgkodbckehgnalbnamgaabcaaglae","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: the site is a Lumina workspace. Left-aligned, asymmetric editorial type; every section either demos a real feature live or answers a real question. Red is the one accent (Lumina's default pen color); yellow appears only as highlighter. */
+:root{
+  --bg:#f5f5f7; --surface:#ffffff; --ink:#1d1d1f; --muted:#6e6e73; --line:#d9d9de; --soft:#ebebf0;
+  --red:#ff3b30; --yellow:#ffcc00; --blue:#007aff; --on-ink:#ffffff;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Geist",ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --shadow:0 1px 0 rgba(0,0,0,.04),0 30px 60px -30px rgba(20,20,30,.28);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000000;--surface:#1c1c1e;--ink:#f5f5f7;--muted:#a1a1a6;--line:#38383a;--soft:#2c2c2e;--red:#ff453a;--on-ink:#000000;--shadow:0 30px 60px -30px rgba(0,0,0,.9);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#000000;--surface:#1c1c1e;--ink:#f5f5f7;--muted:#a1a1a6;--line:#38383a;--soft:#2c2c2e;--red:#ff453a;--on-ink:#000000;--shadow:0 30px 60px -30px rgba(0,0,0,.9);color-scheme:dark}
+
+*{box-sizing:border-box}
+img{max-width:100%}
+[hidden]{display:none!important}
+html{overflow-x:clip;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;margin:0;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:6px}
+
+/* top bar */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--bg)}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(180%) blur(18px);-webkit-backdrop-filter:saturate(180%) blur(18px);border-bottom:1px solid transparent;transition:border-color .2s}
+.top.scrolled{border-bottom-color:var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:62px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;font-size:21px;letter-spacing:-.03em;text-decoration:none}
+.brand svg{width:30px;height:30px;flex:none}
+.links{display:flex;gap:28px;font-size:14.5px;color:var(--muted)}
+.links a{text-decoration:none}.links a:hover{color:var(--ink)}
+.cta{display:inline-flex;align-items:center;gap:10px;background:var(--ink);color:var(--on-ink);text-decoration:none;font-weight:600;font-size:16px;padding:15px 24px;border-radius:12px;box-shadow:4px 4px 0 var(--red);transition:transform .15s ease,box-shadow .15s ease;white-space:nowrap}
+.cta:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--red)}
+.cta:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--red)}
+.cta svg{width:20px;height:20px;flex:none}
+.cta.sm{font-size:14px;padding:9px 15px;border-radius:10px;box-shadow:3px 3px 0 var(--red)}
+
+/* hero */
+.hero{padding-block:72px 40px}
+.label{font-family:var(--mono);font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:10px}
+.label b{color:var(--red);font-weight:500}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(46px,8.6vw,118px);line-height:.93;letter-spacing:-.05em;margin:22px 0 0;max-width:10.5em}
+.hl{position:relative;white-space:nowrap;z-index:0;color:#1d1d1f}
+.hl::before{content:"";position:absolute;left:-.04em;right:-.04em;top:.5em;bottom:.04em;background:var(--yellow);opacity:.85;z-index:-1;transform-origin:left center;border-radius:2px}
+.boxed{position:relative;display:inline-block;white-space:nowrap;padding:0 .08em}
+.boxed .frame{position:absolute;inset:.04em -.08em -.06em -.08em;border:clamp(3px,.045em,5px) solid var(--red);border-radius:.12em;pointer-events:none}
+.num{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;font:600 16px/1 var(--body);flex:none;letter-spacing:0}
+.boxed .num{position:absolute;top:-18px;right:-18px;font-size:16px}
+.hero-foot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px 56px;align-items:end;margin-top:40px}
+.lede{font-size:clamp(18px,1.6vw,21px);color:var(--muted);max-width:31em;margin:0}
+.lede strong{color:var(--ink);font-weight:500}
+.cta-col{display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.facts{font-family:var(--mono);font-size:12.5px;color:var(--muted);display:flex;gap:16px;flex-wrap:wrap}
+
+/* editor */
+.editor-sec{padding-block:24px 40px}
+.ed{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.ed-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.ed-title{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px;min-width:0}
+.ed-title .pill{font-family:var(--mono);font-weight:400;font-size:11.5px;color:var(--muted);background:var(--soft);padding:3px 9px;border-radius:20px;white-space:nowrap}
+.ed-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ibtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;min-width:32px;padding:0 8px;border-radius:8px;border:0;background:transparent;color:var(--ink);font:500 13px var(--body);cursor:pointer}
+.ibtn:hover{background:var(--soft)}
+.ibtn:disabled{opacity:.35;cursor:default;background:transparent}
+.ibtn svg{width:18px;height:18px}
+.obtn{height:32px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:transparent;color:var(--ink);font:500 13px var(--body);cursor:pointer}
+.obtn:hover{background:var(--soft)}
+.obtn.fill{background:var(--ink);color:var(--on-ink);border-color:transparent}
+.ed-body{display:grid;grid-template-columns:56px minmax(0,1fr)}
+.tools{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0;border-right:1px solid var(--line)}
+.tool{position:relative;width:40px;height:40px;border-radius:10px;border:0;background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.tool:hover{background:var(--soft)}
+.tool[aria-pressed="true"]{background:var(--ink);color:var(--on-ink)}
+.tool svg{width:20px;height:20px}
+.tool kbd{position:absolute;right:2px;bottom:1px;font:500 9px var(--mono);opacity:.55}
+.tsep{width:28px;height:1px;background:var(--line);margin:4px 0}
+.swatches{display:flex;flex-direction:column;gap:7px;margin-top:6px}
+.sw{width:22px;height:22px;border-radius:50%;border:2px solid var(--surface);box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
+.sw[aria-pressed="true"]{box-shadow:0 0 0 2px var(--ink)}
+.stage{position:relative;background:var(--soft);padding:clamp(10px,2.4vw,28px);min-width:0}
+.stage canvas{display:block;width:100%;height:auto;border-radius:6px;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.12);touch-action:none;cursor:crosshair}
+.stage canvas.pointer{cursor:default}
+.txt-input{position:absolute;z-index:5;font:700 18px var(--body);border:1px dashed var(--blue);background:rgba(255,255,255,.9);color:#1d1d1f;padding:2px 6px;border-radius:4px;min-width:140px;outline:none}
+.ed-hint{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:12px 16px;border-top:1px solid var(--line);font-size:13.5px;color:var(--muted)}
+.ed-hint b{color:var(--ink);font-weight:500}
+.keys{display:flex;gap:6px 14px;flex-wrap:wrap;font-family:var(--mono);font-size:12px}
+.keys span{display:inline-flex;gap:5px;align-items:center}
+.keys kbd{font:500 11px var(--mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;color:var(--ink);background:var(--surface)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--ink);color:var(--on-ink);font-size:14px;font-weight:500;padding:10px 18px;border-radius:30px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:80;max-width:calc(100% - 32px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* section heads */
+section{padding-block:clamp(72px,10vw,130px)}
+h2{font-family:var(--display);font-weight:800;font-size:clamp(36px,5.4vw,68px);line-height:.98;letter-spacing:-.045em;margin:16px 0 20px;max-width:12em;text-wrap:balance}
+.sub{color:var(--muted);max-width:33em;margin:0;font-size:18px}
+
+/* capture scroll demo */
+.cap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(28px,5vw,72px);align-items:center;min-height:100vh;padding-block:40px}
+.readout{margin-top:34px;display:grid;gap:12px;font-family:var(--mono);font-size:13px;max-width:360px}
+.ro{display:flex;justify-content:space-between;gap:16px;border-bottom:1px dashed var(--line);padding-bottom:10px}
+.ro span:first-child{color:var(--muted)}
+.ro b{font-weight:500;font-variant-numeric:tabular-nums}
+.status{display:inline-flex;align-items:center;gap:8px}
+.status i{width:8px;height:8px;border-radius:50%;background:var(--red);animation:blink 1s steps(2) infinite}
+.status.done i{background:#34c759;animation:none}
+@keyframes blink{50%{opacity:.2}}
+.browser{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.b-bar{display:flex;align-items:center;gap:7px;padding:10px 12px;background:var(--soft)}
+.b-bar i{width:11px;height:11px;border-radius:50%;background:var(--line)}
+.b-url{margin-left:10px;flex:1;min-width:0;height:26px;border-radius:7px;background:var(--surface);font:12px var(--mono);color:var(--muted);display:flex;align-items:center;padding:0 10px;white-space:nowrap;overflow:hidden}
+.b-ext{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;box-shadow:0 0 0 2px var(--red)}
+.b-ext svg{width:20px;height:20px}
+.vp{position:relative;height:min(62vh,540px);overflow:hidden;background:#fff}
+.scan{position:absolute;left:0;right:0;top:0;height:2px;background:var(--red);box-shadow:0 0 0 1px rgba(255,59,48,.25),0 0 18px rgba(255,59,48,.55);z-index:3}
+.longpage{padding:34px clamp(18px,4vw,44px);color:#1d1d1f;font-family:Georgia,"Times New Roman",serif;will-change:transform}
+.longpage .kick{font:600 11px var(--body);letter-spacing:.12em;text-transform:uppercase;color:#a33}
+.longpage h3{font:700 30px/1.1 Georgia,serif;margin:10px 0 8px;letter-spacing:-.01em}
+.longpage .by{font:13px var(--body);color:#888;margin-bottom:22px}
+.longpage p{font-size:15px;line-height:1.65;margin:0 0 16px;color:#333}
+.photo{position:relative;height:200px;border-radius:4px;margin:6px 0 8px;overflow:hidden;background:#ececf0}
+.photo::before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.6) 50%,transparent 70%);background-size:200% 100%;animation:shimmer 1.3s linear infinite}
+.photo .img{position:absolute;inset:0;opacity:0;transition:opacity .45s ease}
+.photo.loaded::before{display:none}
+.photo.loaded .img{opacity:1}
+.cap-note{font:12px var(--body);color:#999;margin:0 0 22px}
+@keyframes shimmer{to{background-position:-200% 0}}
+.p1 .img{background:linear-gradient(180deg,#f7c59f 0%,#f29e7d 38%,#4c5b7a 38.5%,#2d3a55 70%,#1d2538 100%)}
+.p2 .img{background:radial-gradient(circle at 70% 30%,#fff4c2 0 9%,transparent 10%),linear-gradient(180deg,#8ec5e8 0%,#c9e6f5 52%,#6f9d5a 52.5%,#4f7b3f 100%)}
+.p3 .img{background:linear-gradient(160deg,#2b2440 0%,#4a3a6b 40%,#c56b8a 75%,#f2b07b 100%)}
+.p4 .img{background:linear-gradient(180deg,#dfe8ee 0%,#b7c8d3 45%,#7f97a6 45.5%,#5c7483 100%)}
+.saved{position:absolute;right:14px;bottom:14px;z-index:4;background:#1d1d1f;color:#fff;font:500 13px var(--body);padding:9px 14px;border-radius:10px;display:flex;gap:8px;align-items:center;opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s}
+.saved.show{opacity:1;transform:none}
+
+/* inner scroll compare */
+.inner{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,5vw,72px);align-items:start}
+.seg{display:inline-flex;gap:4px;padding:4px;border-radius:12px;border:1px solid var(--line);background:var(--surface);margin-top:30px}
+.seg button{border:0;background:transparent;color:var(--ink);font:500 14px var(--body);padding:9px 16px;border-radius:9px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--on-ink)}
+.verdict{margin-top:18px;font-size:15px;color:var(--muted);min-height:3em;max-width:28em}
+.verdict b{color:var(--ink);font-weight:600}
+.app{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;display:grid;grid-template-columns:170px minmax(0,1fr);font-size:13.5px;position:relative}
+.side{background:var(--soft);padding:16px 12px;display:flex;flex-direction:column;gap:2px;color:var(--muted)}
+.side .ws{font-weight:600;color:var(--ink);padding:4px 8px 12px}
+.side span{padding:5px 8px;border-radius:6px}
+.side span.on{background:var(--surface);color:var(--ink)}
+.panel{padding:26px 28px;height:360px;overflow:hidden;position:relative;transition:height .7s cubic-bezier(.65,0,.35,1)}
+.panel h4{font-family:var(--display);font-size:26px;letter-spacing:-.03em;margin:0 0 4px}
+.panel .meta{color:var(--muted);font-size:12.5px;margin-bottom:16px}
+.task{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--soft)}
+.box{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--muted);flex:none;margin-top:3px}
+.task.done .box{background:var(--ink);border-color:var(--ink)}
+.task.done span{color:var(--muted);text-decoration:line-through}
+.cut{position:absolute;left:170px;right:0;top:420px;border-top:2.5px dashed var(--red);z-index:2;transition:opacity .3s}
+.cut em{position:absolute;right:12px;top:6px;font:500 12px var(--body);font-style:normal;background:var(--red);color:#fff;padding:3px 9px;border-radius:20px}
+.app.full .cut{opacity:0}
+.app:not(.full) .panel::after{content:"";position:absolute;inset:auto 0 0 0;height:60px;background:linear-gradient(transparent,var(--surface))}
+
+/* outputs */
+.outs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:end}
+.files{display:flex;flex-direction:column;gap:0;border-top:1.5px solid var(--ink)}
+.file{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:16px;align-items:center;padding:18px 0;border-bottom:1px solid var(--line)}
+.ftype{font:600 12px var(--mono);letter-spacing:.04em;border:1.5px solid var(--ink);border-radius:6px;text-align:center;padding:6px 0}
+.fname{font:13px var(--mono);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fname b{display:block;font:600 16px var(--body);color:var(--ink);margin-bottom:2px}
+.fsize{font:12.5px var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* privacy */
+.priv{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(28px,5vw,72px);align-items:start}
+.ledger{font-family:var(--mono);font-size:14px;border:1.5px solid var(--ink);border-radius:14px;overflow:hidden;background:var(--surface)}
+.ledger div{display:flex;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.ledger div:last-child{border-bottom:0}
+.ledger span:last-child{font-weight:500}
+.ledger .zero{color:#34c759}
+
+/* faq */
+.faq{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:clamp(28px,5vw,72px);align-items:start}
+details{border-top:1.5px solid var(--ink);padding:20px 0}
+details:last-child{border-bottom:1.5px solid var(--ink)}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;font-family:var(--display);font-weight:700;font-size:21px;letter-spacing:-.02em;line-height:1.25}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-family:var(--mono);font-weight:400;color:var(--red);transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{color:var(--muted);margin:12px 0 0;max-width:38em}
+code{font-family:var(--mono);font-size:.88em;background:var(--soft);padding:1px 6px;border-radius:5px}
+
+/* final */
+.final{padding-block:clamp(90px,12vw,160px)}
+.final h2{font-size:clamp(46px,8.6vw,118px);max-width:9em;line-height:.93}
+.final-row{display:flex;gap:28px;align-items:center;flex-wrap:wrap;margin-top:40px}
+footer{border-top:1px solid var(--line);padding-block:26px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13.5px;color:var(--muted)}
+footer nav{display:flex;gap:22px;flex-wrap:wrap}
+
+@media (max-width:900px){
+  .links{display:none}
+  .hero-foot,.cap,.inner,.outs,.priv,.faq{grid-template-columns:minmax(0,1fr)}
+  .cap{min-height:0;padding-block:72px}
+  .vp{height:min(56vh,440px)}
+  .app{grid-template-columns:minmax(0,1fr)}
+  .side{display:none}
+  .cut{left:0}
+}
+@media (max-width:640px){
+  .ed-body{grid-template-columns:minmax(0,1fr)}
+  .tools{flex-direction:row;flex-wrap:wrap;justify-content:center;border-right:0;border-bottom:1px solid var(--line);padding:8px}
+  .tsep{width:1px;height:28px;margin:0 2px}
+  .swatches{flex-direction:row;margin:0 0 0 4px;align-items:center}
+  .ed-title .pill{display:none}
+  .keys{display:none}
+  .boxed .num{width:28px;height:28px;font-size:14px;top:-14px;right:-12px}
+  .top .cta.sm{padding:8px 12px}
+  .fsize{display:none}
+  .file{grid-template-columns:56px minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.photo::before,.status i{animation:none}.panel{transition:none}}
+</style>
+
+</head>
+<body>
+<header class="top" id="top">
+  <div class="wrap">
+    <a class="brand" href="#hero" aria-label="Lumina home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7.5" fill="#0a121d"/><path d="M6.5 11V7.5H10M22 7.5h3.5V11M25.5 21v3.5H22M10 24.5H6.5V21" stroke="#8a6bff" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="16" cy="16" r="6.2" stroke="#5ef2ff" stroke-width="1.9" fill="none"/><circle cx="16" cy="16" r="2.9" stroke="#8a6bff" stroke-width="1.5" fill="none"/></svg>
+      Lumina
+    </a>
+    <nav class="links" aria-label="Sections">
+      <a href="#editor">Editor</a><a href="#capture">Full page</a><a href="#apps">Notion &amp; apps</a><a href="#faq">FAQ</a>
+    </nav>
+    <a class="cta sm" href="https://chromewebstore.google.com/detail/lumina/neehgkodbckehgnalbnamgaabcaaglae?utm_source=lumina-website&amp;utm_medium=landing-page">Add to Chrome</a>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero" id="hero">
+    <div class="label"><b>●</b> Free Chrome extension · Full-page screenshots</div>
+    <h1 id="headline">Screenshot the <span class="hl">whole</span> page. Then <span class="boxed">mark it up.<span class="frame" aria-hidden="true"></span><span class="num" aria-hidden="true">1</span></span></h1>
+    <div class="hero-foot">
+      <p class="lede">One click captures any web page from the very top to the very bottom, <strong>including the scrolling panels inside apps like Notion</strong>. Then circle, number, highlight or hide anything before you share it.</p>
+      <div class="cta-col">
+        <a class="cta" href="https://chromewebstore.google.com/detail/lumina/neehgkodbckehgnalbnamgaabcaaglae?utm_source=lumina-website&amp;utm_medium=landing-page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M5 20h14"/></svg>
+          Add to Chrome, it's free
+        </a>
+        <div class="facts"><span>No account</span><span>No tracking</span><span>Chrome · Edge · Brave</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap editor-sec" id="editor">
+    <div class="ed" id="ed">
+      <div class="ed-top">
+        <div class="ed-title">
+          <button class="ibtn" id="undo" type="button" title="Undo (Ctrl+Z)" aria-label="Undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+          <button class="ibtn" id="redo" type="button" title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+          <span>Markup</span><span class="pill">checkout.northwind.example · 1200 × 720</span>
+        </div>
+        <div class="ed-actions">
+          <button class="ibtn" id="clear" type="button">Clear</button>
+          <button class="ibtn" id="reset" type="button">Reset</button>
+          <button class="obtn" id="copy" type="button">Copy</button>
+          <button class="obtn fill" id="save" type="button">Save image</button>
+        </div>
+      </div>
+      <div class="ed-body">
+        <div class="tools" role="toolbar" aria-label="Markup tools">
+          <button class="tool" type="button" data-tool="rect" title="Rectangle (R)" aria-label="Rectangle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="5" width="16" height="14" rx="1"/></svg><kbd>R</kbd></button>
+          <button class="tool" type="button" data-tool="ellipse" title="Ellipse (C)" aria-label="Ellipse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="12" cy="12" rx="8.5" ry="7"/></svg><kbd>C</kbd></button>
+          <button class="tool" type="button" data-tool="arrow" title="Arrow (A)" aria-label="Arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25"/></svg><kbd>A</kbd></button>
+          <button class="tool" type="button" data-tool="pen" title="Pen (P)" aria-label="Pen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3l5 5-11 11H5v-5L16 3z"/><path d="M14 5l5 5"/></svg><kbd>P</kbd></button>
+          <button class="tool" type="button" data-tool="hl" title="Highlighter (H)" aria-label="Highlighter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg><kbd>H</kbd></button>
+          <div class="tsep"></div>
+          <button class="tool" type="button" data-tool="text" title="Text (T)" aria-label="Text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 7h14M12 7v12M9 19h6"/></svg><kbd>T</kbd></button>
+          <button class="tool" type="button" data-tool="num" title="Number marker (N)" aria-label="Number marker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><text x="12" y="16" text-anchor="middle" font-size="11" fill="currentColor" stroke="none" font-weight="700" font-family="sans-serif">1</text></svg><kbd>N</kbd></button>
+          <div class="tsep"></div>
+          <button class="tool" type="button" data-tool="blur" title="Blur (B)" aria-label="Blur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88"/></svg><kbd>B</kbd></button>
+          <button class="tool" type="button" data-tool="pixel" title="Pixelate" aria-label="Pixelate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h4v4H4zM10 4h4v4h-4zM16 4h4v4h-4zM4 10h4v4H4zM10 10h4v4h-4zM16 10h4v4h-4zM4 16h4v4H4zM10 16h4v4h-4zM16 16h4v4h-4z"/></svg></button>
+          <button class="tool" type="button" data-tool="solid" title="Solid redact" aria-label="Solid redact"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16v16H4z"/></svg></button>
+          <div class="swatches" role="group" aria-label="Color">
+            <button class="sw" type="button" data-c="#FF3B30" style="background:#FF3B30" aria-label="Red"></button>
+            <button class="sw" type="button" data-c="#FFCC00" style="background:#FFCC00" aria-label="Yellow"></button>
+            <button class="sw" type="button" data-c="#007AFF" style="background:#007AFF" aria-label="Blue"></button>
+            <button class="sw" type="button" data-c="#34C759" style="background:#34C759" aria-label="Green"></button>
+            <button class="sw" type="button" data-c="#000000" style="background:#000000" aria-label="Black"></button>
+          </div>
+        </div>
+        <div class="stage" id="stage"><canvas id="cv" aria-label="Example checkout page screenshot. Draw on it with the tools."></canvas></div>
+      </div>
+      <div class="ed-hint">
+        <span><b>This editor works.</b> Pick a tool and draw on the example screenshot.</span>
+        <span class="keys"><span><kbd>R</kbd>box</span><span><kbd>A</kbd>arrow</span><span><kbd>H</kbd>highlight</span><span><kbd>N</kbd>number</span><span><kbd>B</kbd>blur</span><span><kbd>⌘Z</kbd>undo</span></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap" id="capture">
+    <div class="cap" id="capPin">
+      <div>
+        <div class="label"><b>●</b> Full page, one image</div>
+        <h2>It scrolls the page for you.</h2>
+        <p class="sub">Click the Lumina icon and the page scrolls by itself, so images that only load when you reach them are in the picture too. Then it saves everything as one image, with no stitched seams.</p>
+        <div class="readout" aria-live="polite">
+          <div class="ro"><span>Status</span><b class="status" id="st"><i></i><span id="stTxt">Scrolling</span></b></div>
+          <div class="ro"><span>Height captured</span><b><span id="px">0</span> px</b></div>
+          <div class="ro"><span>Images loaded</span><b><span id="imgs">0</span> / 4</b></div>
+        </div>
+      </div>
+      <div class="browser" aria-hidden="true">
+        <div class="b-bar"><i></i><i></i><i></i><div class="b-url">journal.example/monsoon-in-meghalaya</div>
+          <div class="b-ext"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#0a121d"/><path d="M6.5 11V7.5H10M22 7.5h3.5V11M25.5 21v3.5H22M10 24.5H6.5V21" stroke="#8a6bff" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="16" cy="16" r="6.2" stroke="#5ef2ff" stroke-width="1.9" fill="none"/></svg></div>
+        </div>
+        <div class="vp" id="vp">
+          <div class="scan" id="scan"></div>
+          <article class="longpage" id="lp">
+            <div class="kick">Travel · Long read</div>
+            <h3>Six days of monsoon in Meghalaya</h3>
+            <div class="by">By A. Lyngdoh · 14 min read</div>
+            <div class="photo p1"><div class="img"></div></div>
+            <p class="cap-note">Dusk over the Umiam reservoir.</p>
+            <p>The rain arrives before the bus does. By the time we reach Shillong the hills have vanished into cloud, and the town feels like it is floating somewhere above them.</p>
+            <p>We spend the first morning walking. Every road climbs, every corner has a tea stall, and every tea stall has a radio playing something old.</p>
+            <div class="photo p2"><div class="img"></div></div>
+            <p class="cap-note">The meadows above Sohra on the one clear afternoon.</p>
+            <p>On the third day the sky opens for exactly four hours. Everyone in the guesthouse runs outside at once, as if the sun might change its mind.</p>
+            <p>The living root bridges are slick and green and older than anyone can say. You cross them slowly, one hand on the railing of roots.</p>
+            <div class="photo p3"><div class="img"></div></div>
+            <p class="cap-note">The last light, from the Laitlum ridge.</p>
+            <p>By the fifth night we stop checking the forecast. The rain is the forecast. We learn to love the sound of it on a tin roof.</p>
+            <div class="photo p4"><div class="img"></div></div>
+            <p class="cap-note">Morning fog at Mawlynnong.</p>
+            <p>On the last morning the fog lifts just long enough to show us the whole valley, then closes again like a curtain. We take it as a goodbye.</p>
+          </article>
+          <div class="saved" id="saved">✓ Saved as one image</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="wrap" id="apps">
+    <div class="inner">
+      <div>
+        <div class="label"><b>●</b> Works inside apps</div>
+        <h2>Notion scrolls inside a panel. Lumina follows it.</h2>
+        <p class="sub">In apps like Notion the page itself doesn't scroll, only a panel inside it does. Most screenshot tools capture just the part you can see. Lumina finds that panel and captures all of it.</p>
+        <div class="seg" role="group" aria-label="Compare">
+          <button type="button" id="cmpOther" aria-pressed="false">Other tools</button>
+          <button type="button" id="cmpLumina" aria-pressed="true">Lumina</button>
+        </div>
+        <p class="verdict" id="verdict"><b>All 14 tasks captured.</b> The whole panel, from the title to the last line.</p>
+      </div>
+      <div class="app full" id="app" aria-hidden="true">
+        <div class="side"><div class="ws">Acme workspace</div><span>Roadmap</span><span>Meeting notes</span><span class="on">Launch checklist</span><span>Design reviews</span><span>Hiring</span></div>
+        <div class="panel" id="panel">
+          <h4>Launch checklist</h4>
+          <div class="meta">Last edited today · 14 tasks</div>
+          <div class="task done"><div class="box"></div><span>Freeze the feature list</span></div>
+          <div class="task done"><div class="box"></div><span>Write release notes draft</span></div>
+          <div class="task done"><div class="box"></div><span>Record the 30-second demo video</span></div>
+          <div class="task done"><div class="box"></div><span>Update pricing page copy</span></div>
+          <div class="task done"><div class="box"></div><span>QA pass on Safari and Firefox</span></div>
+          <div class="task"><div class="box"></div><span>Fix the onboarding email typo</span></div>
+          <div class="task"><div class="box"></div><span>Get legal sign-off on the terms</span></div>
+          <div class="task"><div class="box"></div><span>Prepare the support macros</span></div>
+          <div class="task"><div class="box"></div><span>Schedule the launch tweet thread</span></div>
+          <div class="task"><div class="box"></div><span>Brief the sales team</span></div>
+          <div class="task"><div class="box"></div><span>Turn on the feature flag at 9:00</span></div>
+          <div class="task"><div class="box"></div><span>Watch error rates for the first hour</span></div>
+          <div class="task"><div class="box"></div><span>Send the customer newsletter</span></div>
+          <div class="task"><div class="box"></div><span>Celebrate</span></div>
+        </div>
+        <div class="cut"><em>Missing below this line</em></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" id="export">
+    <div class="outs">
+      <div>
+        <div class="label"><b>●</b> Save it your way</div>
+        <h2>PNG, PDF, or straight to your clipboard.</h2>
+        <p class="sub">Files are named after the page and the time you took them, so you can find them again later.</p>
+      </div>
+      <div class="files">
+        <div class="file"><div class="ftype">PNG</div><div class="fname"><b>Save image</b><span class="fn">Lumina_Six-days-of-monsoon_2026-12-02_16-29-05.png</span></div><div class="fsize">sharp, full size</div></div>
+        <div class="file"><div class="ftype">PDF</div><div class="fname"><b>Export PDF</b><span class="fn">Lumina_Six-days-of-monsoon_2026-12-02_16-29-05.pdf</span></div><div class="fsize">one long page</div></div>
+        <div class="file"><div class="ftype">⌘V</div><div class="fname"><b>Copy</b>Paste into Slack, Gmail, Jira or Docs</div><div class="fsize">no file needed</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" id="privacy">
+    <div class="priv">
+      <div>
+        <div class="label"><b>●</b> Private by design</div>
+        <h2>Your screenshots never leave your computer.</h2>
+        <p class="sub">Capturing, editing and saving all happen on your device. There's nothing to sign up for. The only thing Lumina ever sends is an issue report, and only if you write one and press Send.</p>
+      </div>
+      <div class="ledger" aria-label="What Lumina sends">
+        <div><span>Screenshots uploaded</span><span class="zero">0</span></div>
+        <div><span>Accounts required</span><span class="zero">0</span></div>
+        <div><span>Analytics or trackers</span><span class="zero">0</span></div>
+        <div><span>Price</span><span class="zero">Free</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" id="faq">
+    <div class="faq">
+      <div>
+        <div class="label"><b>●</b> Questions</div>
+        <h2>Good to know</h2>
+      </div>
+      <div>
+        <details><summary>Why does Chrome say "Lumina started debugging this browser"?</summary><p>Lumina uses Chrome's debugger tools, because that's the only way to capture the full page in one clean image. The bar appears while the capture runs and disappears when it's done. Lumina doesn't read or change anything else.</p></details>
+        <details><summary>Is there a size limit?</summary><p>Chrome can't make a single image taller than 16,384 pixels. Very long pages are saved at standard resolution so they fit, and anything past that height is cut off. Lumina tells you when either happens.</p></details>
+        <details><summary>Which pages can't be captured?</summary><p>Chrome's own pages (like <code>chrome://</code> settings, the New Tab page and the Chrome Web Store) and the built-in PDF viewer. For local files, turn on "Allow access to file URLs" for Lumina in <code>chrome://extensions</code>.</p></details>
+        <details><summary>Does it work in Edge or Brave?</summary><p>Yes. Lumina works in Chromium-based browsers, including Microsoft Edge and Brave. Install it from the Chrome Web Store.</p></details>
+        <details><summary>How much does it cost?</summary><p>Nothing. Lumina is free, with no account, no trial and no watermark.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap final">
+    <div class="label"><b>●</b> Ready when you are</div>
+    <h2>Your next screenshot, <span class="hl">all of it.</span></h2>
+    <div class="final-row">
+      <a class="cta" href="https://chromewebstore.google.com/detail/lumina/neehgkodbckehgnalbnamgaabcaaglae?utm_source=lumina-website&amp;utm_medium=landing-page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M5 20h14"/></svg>
+        Add to Chrome, it's free
+      </a>
+      <span class="facts"><span>Takes 5 seconds to install</span></span>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <footer>
+      <span>© 2026 Lumina</span>
+      <nav aria-label="Footer"><a href="https://github.com/TechGenDM/Lumina/blob/main/PRIVACY_POLICY.md">Privacy policy</a><a href="https://github.com/TechGenDM/Lumina">Source code</a><a href="https://chromewebstore.google.com/detail/lumina/neehgkodbckehgnalbnamgaabcaaglae?utm_source=lumina-website&amp;utm_medium=landing-page">Chrome Web Store</a></nav>
+    </footer>
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = s => document.querySelector(s);
+  const toastEl = $('#toast'); let toastT;
+  const toast = m => { toastEl.textContent = m; toastEl.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('show'), 2200); };
+
+  /* top bar border on scroll */
+  const top = $('#top');
+  addEventListener('scroll', () => top.classList.toggle('scrolled', scrollY > 8), {passive:true});
+
+  /* file name with today's date, like the real extension */
+  const d = new Date(), p = n => String(n).padStart(2,'0');
+  const stamp = `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}_${p(d.getHours())}-${p(d.getMinutes())}-${p(d.getSeconds())}`;
+  document.querySelectorAll('.fn').forEach(el => el.textContent = el.textContent.replace(/\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}/, stamp));
+
+  /* ---------- Editor ---------- */
+  const W = 1200, H = 720, S = Math.min(2, Math.max(1, devicePixelRatio || 1));
+  const cv = $('#cv'), ctx = cv.getContext('2d');
+  cv.width = W * S; cv.height = H * S;
+  const base = document.createElement('canvas'); base.width = W * S; base.height = H * S;
+  const bx = base.getContext('2d');
+  const FONT = '"Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+
+  function rr(c, x, y, w, h, r){ c.beginPath(); c.roundRect ? c.roundRect(x,y,w,h,r) : c.rect(x,y,w,h); }
+  function drawSample(){
+    const c = bx; c.setTransform(S,0,0,S,0,0);
+    c.fillStyle = '#fff'; c.fillRect(0,0,W,H);
+    // site header
+    c.fillStyle = '#fafafa'; c.fillRect(0,0,W,64);
+    c.fillStyle = '#ececec'; c.fillRect(0,64,W,1);
+    c.fillStyle = '#1f3a2e'; rr(c,40,20,24,24,6); c.fill();
+    c.fillStyle = '#1d1d1f'; c.font = `700 19px ${FONT}`; c.textBaseline = 'middle'; c.fillText('Northwind Supply', 74, 33);
+    c.font = `500 14px ${FONT}`; c.fillStyle = '#6e6e73';
+    [['Shop',820],['Journal',880],['Help',955],['Cart (3)',1010]].forEach(([t,x]) => c.fillText(t,x,33));
+    // title
+    c.fillStyle = '#1d1d1f'; c.font = `700 34px ${FONT}`; c.textBaseline = 'alphabetic'; c.fillText('Checkout', 40, 124);
+    c.font = `14px ${FONT}`; c.fillStyle = '#8e8e93'; c.fillText('Step 3 of 3 · Payment', 40, 150);
+    // error banner
+    c.fillStyle = '#fff1f0'; rr(c,40,176,690,60,10); c.fill();
+    c.strokeStyle = '#ffccc7'; c.lineWidth = 1; rr(c,40.5,176.5,689,59,10); c.stroke();
+    c.fillStyle = '#d70015'; c.beginPath(); c.arc(68,206,10,0,7); c.fill();
+    c.fillStyle = '#fff'; c.font = `700 14px ${FONT}`; c.textAlign = 'center'; c.fillText('!',68,211); c.textAlign = 'left';
+    c.fillStyle = '#a8071a'; c.font = `600 15px ${FONT}`; c.fillText('Payment failed. Your card was declined (code 51).', 90, 202);
+    c.font = `13px ${FONT}`; c.fillStyle = '#cf1322'; c.fillText('You have not been charged. Try another card or contact your bank.', 90, 222);
+    // fields
+    const field = (label, val, y, w=690) => {
+      c.fillStyle = '#6e6e73'; c.font = `500 13px ${FONT}`; c.fillText(label, 40, y);
+      c.strokeStyle = '#d2d2d7'; c.lineWidth = 1; rr(c,40.5,y+10.5,w,44,8); c.stroke();
+      c.fillStyle = '#1d1d1f'; c.font = `16px ${FONT}`; c.fillText(val, 56, y+38);
+    };
+    field('Email', 'priya.raman@example.com', 272);
+    field('Card number', '4921  8830  1174  2290', 352);
+    c.fillStyle = '#6e6e73'; c.font = `500 13px ${FONT}`; c.fillText('Expiry', 40, 432); c.fillText('CVC', 390, 432);
+    c.strokeStyle = '#d2d2d7'; rr(c,40.5,442.5,330,44,8); c.stroke(); rr(c,390.5,442.5,340,44,8); c.stroke();
+    c.fillStyle = '#1d1d1f'; c.font = `16px ${FONT}`; c.fillText('08 / 28', 56, 470); c.fillText('•••', 406, 470);
+    field('Shipping address', '14 Laitumkhrah Road, Shillong 793003', 512);
+    // pay button
+    c.fillStyle = '#0071e3'; rr(c,40,594,690,52,10); c.fill();
+    c.fillStyle = '#fff'; c.font = `600 16px ${FONT}`; c.textAlign = 'center'; c.fillText('Pay $48.20', 385, 626); c.textAlign = 'left';
+    c.fillStyle = '#8e8e93'; c.font = `12.5px ${FONT}`; c.fillText('Payments are encrypted and processed securely.', 40, 676);
+    // summary
+    c.fillStyle = '#f5f5f7'; rr(c,770,104,390,420,14); c.fill();
+    c.fillStyle = '#1d1d1f'; c.font = `700 18px ${FONT}`; c.fillText('Order summary', 796, 144);
+    const item = (name, sub, price, y, col) => {
+      c.fillStyle = col; rr(c,796,y,52,52,8); c.fill();
+      c.fillStyle = '#1d1d1f'; c.font = `500 15px ${FONT}`; c.fillText(name, 864, y+22);
+      c.fillStyle = '#8e8e93'; c.font = `13px ${FONT}`; c.fillText(sub, 864, y+42);
+      c.fillStyle = '#1d1d1f'; c.font = `500 15px ${FONT}`; c.textAlign = 'right'; c.fillText(price, 1134, y+22); c.textAlign = 'left';
+    };
+    item('Field notebook', 'Dot grid · ×2', '$18.00', 168, '#d9c7a6');
+    item('Brass pen', 'Matte finish', '$24.00', 236, '#c9a75b');
+    c.fillStyle = '#e5e5ea'; c.fillRect(796,312,338,1);
+    const line = (a, b, y, bold) => {
+      c.fillStyle = bold ? '#1d1d1f' : '#6e6e73'; c.font = `${bold?'700 18px':'15px'} ${FONT}`;
+      c.fillText(a, 796, y); c.textAlign = 'right'; c.fillText(b, 1134, y); c.textAlign = 'left';
+    };
+    line('Subtotal', '$42.00', 344); line('Shipping', '$6.20', 374); line('Tax', 'Included', 404);
+    c.fillStyle = '#e5e5ea'; c.fillRect(796,424,338,1);
+    line('Total', '$48.20', 462, true);
+    c.fillStyle = '#8e8e93'; c.font = `12.5px ${FONT}`; c.fillText('Order #NW-20931', 796, 498);
+    // help card
+    c.strokeStyle = '#e5e5ea'; rr(c,770.5,548.5,389,98,14); c.stroke();
+    c.fillStyle = '#1d1d1f'; c.font = `600 15px ${FONT}`; c.fillText('Need help?', 796, 584);
+    c.fillStyle = '#6e6e73'; c.font = `13.5px ${FONT}`; c.fillText('support@northwind.example', 796, 608); c.fillText('Mon to Sat, 9:00 to 18:00 IST', 796, 628);
+  }
+
+  const SAMPLE = () => ([
+    {t:'rect', x:30, y:166, w:710, h:80, c:'#FF3B30'},
+    {t:'num', x:30, y:166, n:1, c:'#FF3B30'},
+    {t:'blur', x:52, y:290, w:300, h:32},
+    {t:'pixel', x:52, y:370, w:280, h:32},
+    {t:'hl', pts:[[790,454],[1140,454]], c:'#FFCC00'},
+    {t:'text', x:850, y:560, s:'Charged twice?', c:'#FF3B30'},
+    {t:'arrow', x1:940, y1:540, x2:1020, y2:478, c:'#FF3B30'},
+  ]);
+  let objs = SAMPLE(), redoStack = [], tool = 'rect', color = '#FF3B30', drawing = null;
+  const LW = 4;
+
+  function region(o){ let {x,y,w,h} = o; if (w<0){x+=w;w=-w} if (h<0){y+=h;h=-h} return {x,y,w,h}; }
+  const tmp = document.createElement('canvas'), tx = tmp.getContext('2d');
+  function effect(o, block, smooth){
+    const {x,y,w,h} = region(o); if (w<2||h<2) return;
+    const sw = Math.max(1, Math.round(w*S/block)), sh = Math.max(1, Math.round(h*S/block));
+    tmp.width = sw; tmp.height = sh; tx.imageSmoothingEnabled = true;
+    tx.drawImage(base, x*S, y*S, w*S, h*S, 0, 0, sw, sh);
+    ctx.save(); ctx.imageSmoothingEnabled = smooth; ctx.imageSmoothingQuality = 'high';
+    if (smooth){ // two passes give a softer blur
+      const t2 = document.createElement('canvas'); t2.width = Math.max(1,sw*2); t2.height = Math.max(1,sh*2);
+      const c2 = t2.getContext('2d'); c2.imageSmoothingEnabled = true; c2.drawImage(tmp,0,0,t2.width,t2.height);
+      ctx.drawImage(t2, x, y, w, h);
+    } else ctx.drawImage(tmp, x, y, w, h);
+    ctx.restore();
+  }
+  function arrowPath(o){
+    const {x1,y1,x2,y2} = o, a = Math.atan2(y2-y1, x2-x1), hl = Math.max(14, LW*4);
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2 - Math.cos(a)*hl*.6, y2 - Math.sin(a)*hl*.6); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x2,y2);
+    ctx.lineTo(x2 - hl*Math.cos(a-.45), y2 - hl*Math.sin(a-.45));
+    ctx.lineTo(x2 - hl*Math.cos(a+.45), y2 - hl*Math.sin(a+.45)); ctx.closePath(); ctx.fill();
+  }
+  function drawObj(o){
+    ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = ctx.fillStyle = o.c || '#FF3B30'; ctx.lineWidth = LW;
+    switch(o.t){
+      case 'rect': { const r = region(o); ctx.beginPath(); ctx.roundRect ? ctx.roundRect(r.x,r.y,r.w,r.h,4) : ctx.rect(r.x,r.y,r.w,r.h); ctx.stroke(); break; }
+      case 'ellipse': { const r = region(o); ctx.beginPath(); ctx.ellipse(r.x+r.w/2, r.y+r.h/2, Math.max(1,r.w/2), Math.max(1,r.h/2), 0, 0, Math.PI*2); ctx.stroke(); break; }
+      case 'arrow': arrowPath(o); break;
+      case 'pen': case 'hl': {
+        if (o.t==='hl'){ ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = .45; ctx.lineWidth = 26; ctx.lineCap = 'butt'; }
+        ctx.beginPath(); o.pts.forEach(([px,py],i) => i ? ctx.lineTo(px,py) : ctx.moveTo(px,py)); ctx.stroke(); break; }
+      case 'num': { const r = 18; ctx.beginPath(); ctx.arc(o.x,o.y,r,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle = o.c === '#FFCC00' ? '#1d1d1f' : '#fff'; ctx.font = `700 18px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(o.n, o.x, o.y+1); break; }
+      case 'text': ctx.font = `700 24px ${FONT}`; ctx.textBaseline = 'alphabetic'; ctx.fillText(o.s, o.x, o.y); break;
+      case 'blur': ctx.restore(); effect(o, 14, true); return;
+      case 'pixel': ctx.restore(); effect(o, 12, false); return;
+      case 'solid': { const r = region(o); ctx.fillStyle = '#000'; ctx.fillRect(r.x,r.y,r.w,r.h); break; }
+    }
+    ctx.restore();
+  }
+  function render(){
+    ctx.setTransform(1,0,0,1,0,0); ctx.drawImage(base,0,0);
+    ctx.setTransform(S,0,0,S,0,0);
+    objs.forEach(drawObj); if (drawing) drawObj(drawing);
+    $('#undo').disabled = !objs.length; $('#redo').disabled = !redoStack.length;
+  }
+  function commit(o){ objs.push(o); redoStack = []; render(); }
+
+  const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
+  cv.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    const [x,y] = pos(e);
+    if (tool === 'num'){ commit({t:'num', x, y, n: objs.filter(o=>o.t==='num').length + 1, c:color}); return; }
+    if (tool === 'text'){ openText(x,y,e); e.preventDefault(); return; }
+    cv.setPointerCapture(e.pointerId);
+    if (tool === 'pen' || tool === 'hl') drawing = {t:tool, pts:[[x,y]], c: tool==='hl' ? (color==='#FF3B30' ? '#FFCC00' : color) : color};
+    else if (tool === 'arrow') drawing = {t:'arrow', x1:x, y1:y, x2:x, y2:y, c:color};
+    else drawing = {t:tool, x, y, w:0, h:0, c:color};
+    render();
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!drawing) return; const [x,y] = pos(e);
+    if (drawing.pts){ if (drawing.t==='hl') drawing.pts = [drawing.pts[0], [x, drawing.pts[0][1] + (Math.abs(y-drawing.pts[0][1])>30 ? y-drawing.pts[0][1] : 0)]]; else drawing.pts.push([x,y]); }
+    else if (drawing.t === 'arrow'){ drawing.x2 = x; drawing.y2 = y; }
+    else { drawing.w = x - drawing.x; drawing.h = y - drawing.y; }
+    render();
+  });
+  const end = () => {
+    if (!drawing) return; const o = drawing; drawing = null;
+    const big = o.pts ? o.pts.length > 1 : o.t==='arrow' ? Math.hypot(o.x2-o.x1,o.y2-o.y1) > 8 : Math.abs(o.w) > 6 && Math.abs(o.h) > 6;
+    if (big) commit(o); else render();
+  };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+
+  function openText(x, y, e){
+    const stage = $('#stage'), sr = stage.getBoundingClientRect();
+    const inp = document.createElement('input'); inp.className = 'txt-input'; inp.id = 'txtInput'; inp.placeholder = 'Type a note…'; inp.setAttribute('aria-label','Note text');
+    inp.style.left = (e.clientX - sr.left) + 'px'; inp.style.top = (e.clientY - sr.top - 16) + 'px'; inp.style.color = color;
+    stage.appendChild(inp); setTimeout(() => inp.focus(), 0);
+    let done = false;
+    const fin = ok => { if (done) return; done = true; const s = inp.value.trim(); inp.remove(); if (ok && s) commit({t:'text', x, y: y + 8, s, c:color}); };
+    inp.addEventListener('keydown', ev => { if (ev.key==='Enter') fin(true); if (ev.key==='Escape') fin(false); ev.stopPropagation(); });
+    inp.addEventListener('blur', () => fin(true));
+  }
+
+  const toolBtns = document.querySelectorAll('.tool');
+  function setTool(t){ tool = t; toolBtns.forEach(b => b.setAttribute('aria-pressed', b.dataset.tool === t)); }
+  toolBtns.forEach(b => b.addEventListener('click', () => setTool(b.dataset.tool)));
+  const sws = document.querySelectorAll('.sw');
+  function setColor(c){ color = c; sws.forEach(b => b.setAttribute('aria-pressed', b.dataset.c === c)); }
+  sws.forEach(b => b.addEventListener('click', () => setColor(b.dataset.c)));
+  setTool('rect'); setColor('#FF3B30');
+
+  const undo = () => { if (objs.length){ redoStack.push(objs.pop()); render(); } };
+  const redo = () => { if (redoStack.length){ objs.push(redoStack.pop()); render(); } };
+  $('#undo').onclick = undo; $('#redo').onclick = redo;
+  $('#clear').onclick = () => { if (!objs.length) return; redoStack = []; objs = []; render(); toast('Cleared. Now try your own markup.'); };
+  $('#reset').onclick = () => { objs = SAMPLE(); redoStack = []; render(); };
+
+  // shortcuts work while the editor is on screen
+  let edVisible = false;
+  new IntersectionObserver(es => es.forEach(en => edVisible = en.isIntersecting), {threshold:.35}).observe($('#ed'));
+  const keymap = {r:'rect', c:'ellipse', a:'arrow', p:'pen', h:'hl', t:'text', n:'num', b:'blur'};
+  addEventListener('keydown', e => {
+    if (!edVisible || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+    const k = e.key.toLowerCase();
+    if ((e.metaKey || e.ctrlKey) && k === 'z'){ e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (keymap[k]){ setTool(keymap[k]); }
+  });
+
+  const getBlob = () => new Promise(r => cv.toBlob(r, 'image/png'));
+  $('#save').onclick = async () => {
+    try {
+      const b = await getBlob(), a = document.createElement('a');
+      a.href = URL.createObjectURL(b); a.download = `Lumina_Checkout-Northwind-Supply_${stamp}.png`;
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      toast('Saved. In the extension, this is your whole page.');
+    } catch { toast('Your browser blocked the download here.'); }
+  };
+  $('#copy').onclick = async () => {
+    try { const b = await getBlob(); await navigator.clipboard.write([new ClipboardItem({'image/png': b})]); toast('Copied. Paste it anywhere.'); }
+    catch { toast('Your browser blocked copying. Try Save image instead.'); }
+  };
+
+  drawSample(); render();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { drawSample(); render(); });
+
+  /* ---------- Inner-scroll compare ---------- */
+  const app = $('#app'), panel = $('#panel'), verdict = $('#verdict'), bO = $('#cmpOther'), bL = $('#cmpLumina');
+  function fullH(){ panel.style.height = 'auto'; const h = panel.scrollHeight; return h; }
+  function setCmp(lumina){
+    bO.setAttribute('aria-pressed', !lumina); bL.setAttribute('aria-pressed', lumina);
+    const from = panel.getBoundingClientRect().height, to = lumina ? fullH() : 360;
+    panel.style.height = from + 'px'; panel.offsetHeight; panel.style.height = to + 'px';
+    app.classList.toggle('full', lumina);
+    verdict.innerHTML = lumina
+      ? '<b>All 14 tasks captured.</b> The whole panel, from the title to the last line.'
+      : '<b>Only 7 of 14 tasks.</b> A normal screenshot stops at the edge of the window, so the rest of the list is lost.';
+  }
+  panel.addEventListener('transitionend', () => { if (app.classList.contains('full')) panel.style.height = 'auto'; });
+  bO.onclick = () => setCmp(false); bL.onclick = () => setCmp(true);
+  panel.style.height = 'auto';
+
+  /* ---------- Scroll capture demo ---------- */
+  const lp = $('#lp'), vp = $('#vp'), scan = $('#scan'), pxEl = $('#px'), imgsEl = $('#imgs'), st = $('#st'), stTxt = $('#stTxt'), saved = $('#saved');
+  const photos = [...lp.querySelectorAll('.photo')];
+  const TOTAL = 9812;
+  function setProgress(t){
+    const travel = Math.max(0, lp.offsetHeight - vp.clientHeight);
+    lp.style.transform = `translateY(${-travel * t}px)`;
+    scan.style.top = `calc(${t * 100}% - ${t * 2}px)`;
+    pxEl.textContent = Math.round(t * TOTAL).toLocaleString('en-US');
+    const edge = travel * t + vp.clientHeight * 0.9;
+    let n = 0; photos.forEach(ph => { const on = ph.offsetTop < edge; ph.classList.toggle('loaded', on); if (on) n++; });
+    imgsEl.textContent = n;
+    const done = t > .985;
+    st.classList.toggle('done', done); stTxt.textContent = done ? 'Saved' : t < .01 ? 'Ready' : 'Scrolling'; saved.classList.toggle('show', done);
+  }
+  const hasGsap = window.gsap && window.ScrollTrigger;
+  if (hasGsap && !reduce){
+    gsap.registerPlugin(ScrollTrigger);
+    const pinWide = matchMedia('(min-width: 901px)').matches;
+    ScrollTrigger.create({
+      trigger: '#capPin', start: pinWide ? 'top top+=62' : 'top 20%', end: pinWide ? '+=1400' : 'bottom 30%',
+      pin: pinWide, scrub: true, onUpdate: s => setProgress(s.progress)
+    });
+    setProgress(0);
+
+    // hero: draw the markup on load
+    const tl = gsap.timeline({delay:.25});
+    tl.fromTo('#headline', {y:24, opacity:0}, {y:0, opacity:1, duration:.7, ease:'power3.out'}, 0)
+      .fromTo('.boxed .frame', {clipPath:'inset(0 100% 100% 0)'}, {clipPath:'inset(0 0% 0% 0)', duration:.7, ease:'power2.inOut'}, .55)
+      .fromTo('.boxed .num', {scale:0}, {scale:1, duration:.45, ease:'back.out(3)'}, 1.15)
+      .fromTo('.hero-foot', {y:16, opacity:0}, {y:0, opacity:1, duration:.6, ease:'power2.out'}, .4)
+      .fromTo('#ed', {y:40, opacity:0}, {y:0, opacity:1, duration:.8, ease:'power3.out'}, .6);
+  } else {
+    setProgress(1);
+  }
+
+  /* highlighter sweep, done in CSS so it shows even without scripts */
+  document.querySelectorAll('.hl').forEach((el, i) => {
+    if (reduce || !el.animate) return;
+    const io = new IntersectionObserver(es => es.forEach(en => {
+      if (!en.isIntersecting) return; io.disconnect();
+      el.animate([{backgroundSize:'0% 100%'},{backgroundSize:'100% 100%'}], {duration:1});
+      const sheet = document.createElement('style'); sheet.textContent = `.hl.sw${i}::before{animation:sweep .7s cubic-bezier(.65,0,.35,1) ${i ? 0 : .35}s both}@keyframes sweep{from{transform:scaleX(0)}to{transform:scaleX(1)}}`;
+      document.head.appendChild(sheet); el.classList.add('sw' + i);
+    }), {threshold:.6});
+    io.observe(el);
+  });
+})();
+</script>
+</body>
+</html>
