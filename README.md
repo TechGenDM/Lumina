@@ -132,3 +132,7 @@ npm run test:build                # builds, then tests dist/unpacked (the store 
 - **[Fabric.js](http://fabricjs.com/) 5.3.0** (MIT) for the editor canvas, bundled locally.
 - **[jsPDF](https://github.com/parallax/jsPDF) 2.5.1** (MIT) for PDF export, bundled locally. One change was made to the bundled file: the URL of an optional CDN script (`pdfobject`, used by a feature Lumina never calls) was replaced with an empty string, so the package contains no reference to remotely hosted code.
 - Plain HTML/CSS/JS, no framework.
+
+## License
+
+Lumina is released under the [MIT License](LICENSE).
